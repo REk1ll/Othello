@@ -46,9 +46,9 @@ public class Main {
         }
     }
 
-    // Conta quante pedine avversarie si catturano in una direzione.
-    // dr e dc sono lo spostamento di riga e colonna (valori -1, 0, 1).
-    // Restituisce 0 se in quella direzione non si cattura nulla.
+    /* Conta quante pedine avversarie si catturano in una direzione.
+     dr e dc sono lo spostamento di riga e colonna (valori -1, 0, 1).
+    */ Restituisce 0 se in quella direzione non si cattura nulla.
     private int contaCatture(int riga, int colonna, int dr, int dc, int giocatore) {
         int avversario;
         if (giocatore == NERO) {
