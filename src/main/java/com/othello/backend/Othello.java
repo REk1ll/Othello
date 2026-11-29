@@ -3,9 +3,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Logica pura del gioco Othello (nessun I/O).
- * Può essere usata identica dalla versione console e da quella JavaFX.
+/*
+  Logica pura del gioco Othello (nessun I/O).
+  Può essere usata identica dalla versione console e da quella JavaFX.
  */
 public class Othello {
 
@@ -39,7 +39,7 @@ public class Othello {
         return griglia[p.riga()][p.colonna()];
     }
 
-    /** Copia difensiva della griglia: la GUI può leggerla senza rischi. */
+    // Copia difensiva della griglia: la GUI può leggerla senza rischi. 
     public Pedina[][] getGriglia() {
         Pedina[][] copia = new Pedina[DIMENSIONE][DIMENSIONE];
         for (int r = 0; r < DIMENSIONE; r++) {
@@ -68,12 +68,12 @@ public class Othello {
 
     // ---------- Regole ----------
 
-    /** Mosse valide per il giocatore di turno. */
+    // Mosse valide per il giocatore di turno. 
     public List<Mossa> getMosseValide() {
         return calcolaMosseValide(giocatoreCorrente);
     }
 
-    /** Mosse valide per un colore qualsiasi. */
+    // Mosse valide per un colore qualsiasi. 
     public List<Mossa> calcolaMosseValide(Pedina colore) {
         List<Mossa> mosse = new ArrayList<>();
         for (int r = 0; r < DIMENSIONE; r++) {
@@ -89,7 +89,7 @@ public class Othello {
         return mosse;
     }
 
-    /** Pedine avversarie che verrebbero catturate giocando 'colore' in 'p'. */
+    // Pedine avversarie che verrebbero catturate giocando 'colore' in 'p'. 
     public List<Posizione> catture(Posizione p, Pedina colore) {
         List<Posizione> tutte = new ArrayList<>();
         Pedina avversario = colore.opposto();
@@ -112,9 +112,9 @@ public class Othello {
         return tutte;
     }
 
-    /**
-     * Esegue la mossa per il giocatore di turno.
-     * @return true se la mossa è stata applicata, false se non valida.
+    /*
+      Esegue la mossa per il giocatore di turno.
+      return true se la mossa è stata applicata, false se non valida.
      */
     public boolean esegui(Posizione p) {
         if (terminata) return false;
@@ -136,9 +136,9 @@ public class Othello {
         aggiornaTurno();
     }
 
-    /**
-     * Se il giocatore di turno non può muovere, il turno passa all'avversario.
-     * Se nessuno può muovere, la partita è finita.
+    /*
+      Se il giocatore di turno non può muovere, il turno passa all'avversario.
+      Se nessuno può muovere, la partita è finita.
      */
     private void aggiornaTurno() {
         if (!calcolaMosseValide(giocatoreCorrente).isEmpty()) return;
