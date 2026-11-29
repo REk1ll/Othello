@@ -1,4 +1,3 @@
-
 package com.othello.backend;
 
 // Definisce i possibili stati di una casella della scacchiera.
