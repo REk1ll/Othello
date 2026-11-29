@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
-/** Giocatore umano che inserisce le mosse da tastiera (es. "D3"). */
+// Giocatore umano che inserisce le mosse da tastiera (es. "D3"). 
 public class GiocatoreConsole implements Giocatore {
 
     private final String nome;
@@ -32,8 +32,8 @@ public class GiocatoreConsole implements Giocatore {
             // Controlla se ci sono ancora dati da leggere.
             if (!scanner.hasNextLine()) return null;
 
-            /* Legge l'inserimento, elimina gli spazi iniziali e finali
-            */ e converte le lettere in maiuscolo.
+            // Legge l'inserimento, elimina gli spazi iniziali e finali
+            // e converte le lettere in maiuscolo.
             String input = scanner.nextLine().trim().toUpperCase();
 
             // Se il giocatore inserisce Q, termina la scelta della mossa.
@@ -50,8 +50,8 @@ public class GiocatoreConsole implements Giocatore {
 
             Posizione p = parsed.get();
 
-            /* Verifica che la posizione scelta sia presente
-            */ nell'elenco delle mosse legali disponibili.
+            // Verifica che la posizione scelta sia presente
+            // nell'elenco delle mosse legali disponibili.
             boolean valida = mosseValide.stream().anyMatch(m -> m.posizione().equals(p));
 
             if (!valida) {
@@ -64,7 +64,7 @@ public class GiocatoreConsole implements Giocatore {
         }
     }
 
-    /** Converte "D3" in Posizione(riga=2, colonna=3). */
+    // Converte "D3" in Posizione(riga=2, colonna=3). 
     static Optional<Posizione> parse(String s) {
 
         // Controlla che la stringa contenga esattamente due caratteri.
@@ -80,8 +80,8 @@ public class GiocatoreConsole implements Giocatore {
         // Controlla che la riga sia compresa tra 1 e 8.
         if (row < '1' || row >= '1' + Othello.DIMENSIONE) return Optional.empty();
 
-        /* Converte le coordinate inserite in indici numerici
-        */ e crea un nuovo oggetto Posizione.
+        // Converte le coordinate inserite in indici numerici
+        // e crea un nuovo oggetto Posizione.
         return Optional.of(new Posizione(row - '1', col - 'A'));
     }
 }
