@@ -1,4 +1,3 @@
-
 package com.othello.backend;
 
 import java.util.List;
