@@ -1,4 +1,3 @@
-
 package com.othello.replay;
 
 // Rappresenta una singola mossa effettuata durante una partita,
