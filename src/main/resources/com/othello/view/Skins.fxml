@@ -52,10 +52,10 @@
          </Button>
 
          <!-- Logo a destra -->
-         <ImageView fx:id="logo" fitWidth="770" preserveRatio="true" smooth="true"
+         <ImageView fx:id="logo" visible="false" managed="false" fitWidth="770" preserveRatio="true" smooth="true"
                     StackPane.alignment="TOP_RIGHT">
             <image>
-               <Image url="@othello_title_transparent_3189x977.png"/>
+               <Image url="@images/othello_menu.png"/>
             </image>
          </ImageView>
       </StackPane>
@@ -63,34 +63,17 @@
 
    <!-- CONTENUTO PRINCIPALE -->
    <center>
-      <HBox spacing="30.0">
+      <HBox alignment="CENTER">
          <padding>
             <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
          </padding>
          <children>
 
-            <!-- SEZIONE SINISTRA: titolo, lo sfondo del menu resta visibile -->
-            <VBox alignment="CENTER" prefWidth="500.0" spacing="20.0" HBox.hgrow="ALWAYS">
-               <children>
-                  <Label text="           " textFill="WHITE">
-                     <font>
-                        <Font name="System Bold" size="48.0" />
-                     </font>
-                  </Label>
-               </children>
-            </VBox>
-
             <!-- SEZIONE DESTRA: PANNELLO DELLE SKINS -->
-            <VBox prefWidth="420.0" spacing="15.0">
+            <VBox prefWidth="540.0" maxWidth="540.0" spacing="15.0">
                <children>
-                  <Label text="Scegli la Difficoltà: " styleClass="menu-button2" maxWidth="Infinity">
-   <font>
-      <Font name="System Bold" size="40.0" />
-   </font>
-   <VBox.margin>
-      <Insets left="10.0" />
-   </VBox.margin>
-</Label>
+                  <Label text="Scegli la scacchiera" styleClass="screen-title" maxWidth="Infinity" wrapText="true"/>
+                  <Label text="La scelta verrà usata nelle prossime partite." styleClass="supporting-copy" wrapText="true"/>
 
 
                   <ScrollPane fitToWidth="true" prefHeight="480.0" style="-fx-background: transparent; -fx-background-color: transparent; -fx-viewport-background: transparent;">
@@ -111,7 +94,7 @@
                                           </ImageView>
                                        </children>
                                     </StackPane>
-                                    <Label text="Skin Classica (Bianco)" textFill="WHITE">
+                                    <Label text="Classica" styleClass="body-copy">
                                        <font>
                                           <Font size="16.0" />
                                        </font>
@@ -120,7 +103,7 @@
                               </HBox>
 
                               <!-- 2. SKIN GRIGIO (Bloccata - Non selezionabile) -->
-                              <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-background-color: rgba(255,255,255,0.05); -fx-background-radius: 10; -fx-padding: 10; -fx-opacity: 0.6;">
+                              <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-background-color: rgba(255,255,255,0.05); -fx-background-radius: 10; -fx-padding: 10;">
                                  <children>
                                     <RadioButton fx:id="radioSkinEva" toggleGroup="$skinGroup" disable="true" text="" />
                                     <StackPane style="-fx-background-color: #2a2a2a; -fx-padding: 5; -fx-background-radius: 5;">
@@ -139,12 +122,12 @@
                                     </StackPane>
                                     <VBox alignment="CENTER_LEFT">
                                        <children>
-                                          <Label text="Skin Eva01" textFill="LIGHTGRAY">
+                                          <Label text="Eva01" styleClass="body-copy">
                                              <font>
                                                 <Font name="System Bold" size="16.0" />
                                              </font>
                                           </Label>
-                                          <Label text="Bloccata" textFill="RED">
+                                          <Label fx:id="evaStatus" text="Sbloccabile battendo il bot a Medio" textFill="RED">
                                              <font>
                                                 <Font size="12.0" />
                                              </font>
@@ -154,8 +137,8 @@
                                  </children>
                               </HBox>
 
-                              <!-- 3. SKIN PREMIUM (Bloccata - Non selezionabile) -->
-                              <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-background-color: rgba(255,255,255,0.05); -fx-background-radius: 10; -fx-padding: 10; -fx-opacity: 0.6;">
+                                 <!-- 3. SKIN PREMIUM (Bloccata - Non selezionabile) -->
+                              <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-background-color: rgba(255,255,255,0.05); -fx-background-radius: 10; -fx-padding: 10;">
                                  <children>
                                     <RadioButton fx:id="radioSkinHeavenHell" toggleGroup="$skinGroup" disable="true" text="" />
                                     <StackPane style="-fx-background-color: #2a2a2a; -fx-padding: 5; -fx-background-radius: 5;">
@@ -172,6 +155,14 @@
                                           </ImageView>
                                        </children>
                                     </StackPane>
+                                    <VBox alignment="CENTER_LEFT" spacing="4">
+                                       <Label text="Heaven &amp; Hell" styleClass="body-copy">
+                                          <font><Font name="System Bold" size="16.0" /></font>
+                                       </Label>
+                                       <Label fx:id="heavenHellStatus" text="Sbloccabile battendo il bot a Difficile" textFill="RED">
+                                          <font><Font size="12.0" /></font>
+                                       </Label>
+                                    </VBox>
                                  </children>
                               </HBox>
 

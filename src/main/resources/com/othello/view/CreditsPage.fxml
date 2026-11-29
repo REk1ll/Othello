@@ -39,30 +39,24 @@
             </Button>
 
             <!-- Logo a destra -->
-            <ImageView fx:id="logo" fitWidth="770" preserveRatio="true" smooth="true"
+            <ImageView fx:id="logo" visible="false" managed="false" fitWidth="770" preserveRatio="true" smooth="true"
                        StackPane.alignment="TOP_RIGHT">
                 <image>
-                    <Image url="@othello_title_transparent_3189x977.png"/>
+                    <Image url="@images/othello_menu.png"/>
                 </image>
             </ImageView>
         </StackPane>
     </top>
 
     <!-- MENU PRINCIPALE (colonna destra) -->
-    <right>
-        <VBox fx:id="menuBox"
-              alignment="CENTER"
-              spacing="14"
-              prefWidth="430"
-              BorderPane.alignment="CENTER_RIGHT">
-            <padding>
-                <Insets top="0" right="110" bottom="40" left="-320"/>
-            </padding>
-            <Label text="Project Manager: Michele Zucco" styleClass="version-label2"/>
-            <Label text="Nullafacente maggiore: Adami Emanuele" styleClass="version-label2"/>
-            <Label text="Nullafacente sergente: Riccardo Zanetti" styleClass="version-label2"/>
+    <center>
+        <VBox fx:id="menuBox" alignment="CENTER" spacing="18" maxWidth="700">
+            <Label text="Crediti" styleClass="screen-title"/>
+            <Label text="Project Manager e Graphical Designer: Michele Zucco" styleClass="body-copy" wrapText="true"/>
+            <Label text="Machine Learning e Algoritmo classificazione delle mosse: Adami Emanuele" styleClass="body-copy" wrapText="true"/>
+            <Label text="Ingegnere del Software interno: Riccardo Zanetti" styleClass="body-copy" wrapText="true"/>
         </VBox>
-    </right>
+    </center>
 
     <!-- SEZIONE IN BASSO -->
     <bottom>

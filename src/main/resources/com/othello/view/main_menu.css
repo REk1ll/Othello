@@ -14,6 +14,54 @@
     -fx-font-size: 32px;            /* il controller lo adatta all'altezza della finestra */
 }
 
+/* L'immagine del menu e' gia' lo sfondo CSS: non va ridisegnata nel logo. */
+#logo {
+    -fx-opacity: 0;
+}
+
+/* Titoli statici: non cambiano stile al passaggio del mouse. */
+.screen-title {
+    -fx-font-family: "FreeSerif";
+    -fx-font-weight: bold;
+    -fx-font-size: 2.0em;
+    -fx-text-fill: #f5e8c5;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 9, 0.3, 0, 2);
+}
+
+.section-heading {
+    -fx-font-family: "FreeSerif";
+    -fx-font-weight: bold;
+    -fx-font-size: 1.25em;
+    -fx-text-fill: #71d5d9;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.85), 6, 0.25, 0, 1);
+}
+
+.body-copy {
+    -fx-font-family: "FreeSerif";
+    -fx-font-size: 1.0em;
+    -fx-text-fill: #f4f0e6;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 5, 0.2, 0, 1);
+}
+
+.supporting-copy {
+    -fx-font-family: "FreeSerif";
+    -fx-font-size: 0.82em;
+    -fx-text-fill: #d4d9e2;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 4, 0.2, 0, 1);
+}
+
+.audio-settings-dialog {
+    -fx-background-color: #13223f;
+    -fx-border-color: #5fd1da;
+    -fx-border-width: 2;
+}
+
+.audio-settings-dialog .label {
+    -fx-text-fill: #f4f0e6;
+    -fx-font-family: "FreeSerif";
+    -fx-font-size: 16px;
+}
+
 /* ---- Bottoni testuali ---- */
 .menu-button {
     -fx-background-color: transparent;

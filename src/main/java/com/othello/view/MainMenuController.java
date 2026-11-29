@@ -1,5 +1,6 @@
 package com.othello.view;
 import java.io.IOException;
+import com.othello.backend.Bot.Difficulty;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
@@ -21,6 +22,7 @@ public class MainMenuController {
     @FXML private BorderPane root;
     @FXML private ImageView logo;
     @FXML private VBox menuBox;
+    @FXML private StackPane settingsOverlay;
 
     @FXML
     private void initialize() {
@@ -29,8 +31,8 @@ public class MainMenuController {
                 12
         );
 
-        logo.fitWidthProperty().bind(root.widthProperty().multiply(0.60));
-        menuBox.prefWidthProperty().bind(root.widthProperty().multiply(0.26));
+        if (logo != null) logo.fitWidthProperty().bind(root.widthProperty().multiply(0.60));
+        if (menuBox != null) menuBox.prefWidthProperty().bind(root.widthProperty().multiply(0.26));
 
         root.styleProperty().bind(Bindings.createStringBinding(
                 () -> "-fx-font-size: "
@@ -52,9 +54,7 @@ public class MainMenuController {
                     .getScene()
                     .getWindow();
 
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("Othello Game");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "Othello Game");
 
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
@@ -75,9 +75,7 @@ public class MainMenuController {
                     .getScene()
                     .getWindow();
 
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("Play");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "Play");
 
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
@@ -86,8 +84,16 @@ public class MainMenuController {
     }
 
     @FXML
-    private void onReplays() {
-        // Apri lista replay
+    private void onReplays(ActionEvent event) {
+        try {
+            Parent page = FXMLLoader.load(getClass().getResource("Replays.fxml"));
+            Stage stage = (Stage) ((javafx.scene.Node) event.getSource())
+                    .getScene().getWindow();
+            SceneNavigator.show(stage, page, "Othello - Replays");
+        } catch (IOException | NullPointerException e) {
+            e.printStackTrace();
+            System.err.println("Impossibile caricare Replays.fxml");
+        }
     }
 
     @FXML
@@ -103,9 +109,7 @@ public class MainMenuController {
                     .getScene()
                     .getWindow();
 
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("Crediti");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "Crediti");
 
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
@@ -113,19 +117,19 @@ public class MainMenuController {
         }
     }
 
-    @FXML
-private void onSettings() {
-    // Rende visibile il livello superiore del popup
-    settingsOverlay.setVisible(true);
-    settingsOverlay.setManaged(true);
-}
-
 @FXML
-private void onCloseSettings() {
-    // Nasconde il popup in sovrimpressione e torna al menu
-    settingsOverlay.setVisible(false);
-    settingsOverlay.setManaged(false);
-}
+    private void onSettings(ActionEvent event) {
+        javafx.stage.Window owner = ((javafx.scene.Node) event.getSource()).getScene().getWindow();
+        SettingsDialog.show(owner);
+    }
+
+ @FXML
+    private void onCloseSettings() {
+        if (settingsOverlay != null) {
+            settingsOverlay.setVisible(false);
+            settingsOverlay.setManaged(false);
+        }
+    }
 
 
     @FXML
@@ -146,9 +150,7 @@ private void onCloseSettings() {
                     .getScene()
                     .getWindow();
 
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("New Game");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "New Game");
 
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
@@ -172,9 +174,7 @@ private void onCloseSettings() {
                     .getScene()
                     .getWindow();
 
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("Skins");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "Skins");
 
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
@@ -194,9 +194,7 @@ private void onCloseSettings() {
                     .getScene()
                     .getWindow();
 
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("Game");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "Game");
 
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
@@ -216,9 +214,7 @@ private void onCloseSettings() {
                     .getScene()
                     .getWindow();
 
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("Game");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "Game");
 
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
@@ -238,9 +234,7 @@ private void onCloseSettings() {
                     .getScene()
                     .getWindow();
 
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("Game");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "Game");
 
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
@@ -249,38 +243,19 @@ private void onCloseSettings() {
     }
     @FXML
     private void onSelectDifficulty(ActionEvent event) {
-    try {
-        // Recuperiamo il valore inserito nell'userData del bottone cliccato
-        Button bottonePremuto = (Button) event.getSource();
-        String stringaDifficolta = (String) bottonePremuto.getUserData();
-        int livelloScelto = Integer.parseInt(stringaDifficolta);
+        try {
+            Button button = (Button) event.getSource();
+            Difficulty selectedDifficulty = Difficulty.valueOf((String) button.getUserData());
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("GamePlayerVsBot.fxml"));
+            Parent page = loader.load();
+            GamePlayerVsBotController controller = loader.getController();
+            controller.setDifficulty(selectedDifficulty);
 
-        // Inizializziamo l'FXMLLoader per la pagina di gioco comune
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/othello/view/GamePlayerVsBot.fxml"));
-        Parent pagina = loader.load();
-
-        // Otteniamo il controller di quella pagina e passiamo il livello numerico
-        // Sostituisci le due righe in rosso con questo blocco:
-Object controllerGenerico = loader.getController();
-try {
-    java.lang.reflect.Method metodo = controllerGenerico.getClass()
-            .getMethod("setLivelloDifficolta", int.class);
-    metodo.invoke(controllerGenerico, livelloScelto);
-} catch (Exception e) {
-    e.printStackTrace();
-    System.err.println("Impossibile impostare la difficoltà sul controller.");
-}
-
-
-        // Cambiamo la scena
-        Stage finestra = (Stage) bottonePremuto.getScene().getWindow();
-        finestra.setScene(new Scene(pagina));
-        finestra.setTitle("Othello - Partita contro il Bot");
-        finestra.show();
-
-    } catch (IOException e) {
-        e.printStackTrace();
-        System.err.println("Impossibile caricare GamePlayerVsBot.fxml");
+            Stage stage = (Stage) button.getScene().getWindow();
+            SceneNavigator.show(stage, page, "Othello - Partita contro il Bot");
+        } catch (IOException | IllegalArgumentException e) {
+            e.printStackTrace();
+            System.err.println("Impossibile avviare la partita con il bot.");
+        }
     }
-}
 }

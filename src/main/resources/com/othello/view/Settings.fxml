@@ -34,9 +34,9 @@
                             <SVGPath styleClass="arrow-icon" content="M20,8 L6,22 L20,36 L20,28 L36,28 L36,16 L20,16 Z"/>
                         </graphic>
                     </Button>
-                    <ImageView fx:id="logo" fitWidth="770" preserveRatio="true" smooth="true" StackPane.alignment="TOP_RIGHT">
+                    <ImageView fx:id="logo" visible="false" managed="false" fitWidth="770" preserveRatio="true" smooth="true" StackPane.alignment="TOP_RIGHT">
                         <image>
-                            <Image url="@othello_title_transparent_3189x977.png"/>
+                            <Image url="@images/othello_menu.png"/>
                         </image>
                     </ImageView>
                 </StackPane>
@@ -80,7 +80,7 @@
                         <Insets top="30" right="40" bottom="35" left="40"/>
                     </padding>
                     <children>
-                        <Label text="IMPOSTAZIONI" styleClass="menu-button2"/>
+                        <Label text="IMPOSTAZIONI" styleClass="screen-title"/>
                         <Label text="Volume di Gioco" styleClass="version-label2"/>
                         <Button text="Chiudi e Salva" onAction="#onCloseSettings" styleClass="menu-button" maxWidth="Infinity"/>
                     </children>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import com.othello.view.OthelloBoardView?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.othello.view.GamePlayerVsPlayerController"
+            prefWidth="1100" prefHeight="850" minWidth="760" minHeight="680"
+            styleClass="menu-root" stylesheets="@main_menu.css">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="18" style="-fx-background-color: rgba(8, 18, 31, 0.88);">
+            <padding><Insets top="18" right="24" bottom="18" left="24"/></padding>
+            <Button text="← Menu" onAction="#onMenu" styleClass="menu-button"/>
+            <Label text="OTHELLO · PLAYER VS PLAYER" styleClass="screen-title"/>
+            <Button text="Nuova partita" onAction="#onRestart" styleClass="menu-button"/>
+        </HBox>
+    </top>
+    <center>
+        <VBox alignment="CENTER" spacing="18">
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <HBox alignment="CENTER" spacing="50">
+                <VBox alignment="CENTER" spacing="5">
+                    <Label text="PLAYER 1 · NERO" styleClass="section-heading"/>
+                    <Label fx:id="blackScore" text="2" styleClass="version-label2"/>
+                </VBox>
+                <Label fx:id="turnLabel" text="Turno: Nero" styleClass="section-heading"/>
+                <VBox alignment="CENTER" spacing="5">
+                    <Label text="PLAYER 2 · BIANCO" styleClass="section-heading"/>
+                    <Label fx:id="whiteScore" text="2" styleClass="version-label2"/>
+                </VBox>
+            </HBox>
+            <OthelloBoardView fx:id="board" minWidth="280" minHeight="280"
+                              prefWidth="600" prefHeight="600" maxWidth="Infinity" maxHeight="Infinity"
+                              VBox.vgrow="ALWAYS"/>
+            <Label fx:id="statusLabel" text="Scegli una casella evidenziata per giocare." styleClass="body-copy" wrapText="true"/>
+        </VBox>
+    </center>
+</BorderPane>

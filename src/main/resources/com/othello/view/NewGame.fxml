@@ -37,10 +37,10 @@
         </Button>
 
         <!-- Logo a destra -->
-        <ImageView fx:id="logo" fitWidth="770" preserveRatio="true" smooth="true"
+        <ImageView fx:id="logo" visible="false" managed="false" fitWidth="770" preserveRatio="true" smooth="true"
                    StackPane.alignment="TOP_RIGHT">
             <image>
-                <Image url="@othello_title_transparent_3189x977.png"/>
+                <Image url="@images/othello_menu.png"/>
             </image>
         </ImageView>
     </StackPane>
@@ -57,9 +57,9 @@
                 <Insets top="0" right="60" bottom="40" left="0"/>
             </padding>
             
-            <Label text="Scegli il tuo nemico: "   styleClass="menu-button" maxWidth="Infinity"/>
-            <Button text="Player"    onAction="#NewGamePlayerVsPlayer"    styleClass="menu-button" maxWidth="Infinity"/>
-            <Button text="Bot"    onAction="#NewGamePlayerVsBot"    styleClass="menu-button" maxWidth="Infinity"/>
+            <Label text="Scegli la modalità" styleClass="screen-title" maxWidth="Infinity" wrapText="true"/>
+            <Button text="Player vs Player · locale" onAction="#NewGamePlayerVsPlayer" styleClass="menu-button" maxWidth="Infinity"/>
+            <Button text="Player vs Bot" onAction="#NewGamePlayerVsBot" styleClass="menu-button" maxWidth="Infinity"/>
         </VBox>
     </right>
 

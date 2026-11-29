@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import com.othello.view.OthelloBoardView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.othello.view.ReplaysController"
+            prefWidth="1280" prefHeight="850" minWidth="900" minHeight="680"
+            styleClass="menu-root" stylesheets="@main_menu.css">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="24" style="-fx-background-color: rgba(8, 18, 31, 0.9);">
+            <padding><Insets top="16" right="24" bottom="16" left="24"/></padding>
+            <Button text="← Menu" onAction="#onMenu" styleClass="menu-button"/>
+            <Label text="REPLAYS" styleClass="screen-title"/>
+        </HBox>
+    </top>
+    <center>
+        <HBox spacing="22">
+            <padding><Insets top="20" right="24" bottom="24" left="24"/></padding>
+            <VBox prefWidth="340" spacing="10">
+                <Label text="Partite salvate" styleClass="section-heading"/>
+                <ListView fx:id="replayList" VBox.vgrow="ALWAYS"/>
+                <Label fx:id="emptyLabel" text="Le partite concluse compariranno qui." styleClass="version-label" wrapText="true"/>
+            </VBox>
+            <VBox alignment="CENTER" spacing="14" HBox.hgrow="ALWAYS">
+                <Label fx:id="gameInfo" text="Seleziona una partita per rivederla." styleClass="body-copy" wrapText="true"/>
+                <HBox alignment="CENTER" spacing="55">
+                    <Label fx:id="blackScore" text="Nero 0" styleClass="version-label2"/>
+                    <Label fx:id="whiteScore" text="Bianco 0" styleClass="version-label2"/>
+                </HBox>
+                <OthelloBoardView fx:id="board" minWidth="280" minHeight="280"
+                                  prefWidth="600" prefHeight="600" maxWidth="Infinity" maxHeight="Infinity"
+                                  VBox.vgrow="ALWAYS"/>
+                <HBox alignment="CENTER" spacing="10">
+                    <ImageView fx:id="gradeIcon" fitWidth="32" fitHeight="32" preserveRatio="true" smooth="true" visible="false" managed="false"/>
+                    <Label fx:id="gradeSymbol" text="" styleClass="section-heading"/>
+                    <Label fx:id="moveInfo" text="" styleClass="body-copy" wrapText="true"/>
+                </HBox>
+                <HBox alignment="CENTER" spacing="24">
+                    <Button fx:id="previousButton" text="← Precedente" onAction="#onPrevious" styleClass="menu-button"/>
+                    <Label fx:id="moveCounter" text="0 / 0" styleClass="version-label"/>
+                    <Button fx:id="nextButton" text="Successiva →" onAction="#onNext" styleClass="menu-button"/>
+                </HBox>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

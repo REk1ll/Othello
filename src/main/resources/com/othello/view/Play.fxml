@@ -37,10 +37,10 @@
         </Button>
 
         <!-- Logo a destra -->
-        <ImageView fx:id="logo" fitWidth="770" preserveRatio="true" smooth="true"
+        <ImageView fx:id="logo" visible="false" managed="false" fitWidth="770" preserveRatio="true" smooth="true"
                    StackPane.alignment="TOP_RIGHT">
             <image>
-                <Image url="@othello_title_transparent_3189x977.png"/>
+                <Image url="@images/othello_menu.png"/>
             </image>
         </ImageView>
     </StackPane>

@@ -18,6 +18,7 @@ public class MainApp extends Application {
         primaryStage.setTitle("Othello @ beta version 1.0.0");
         primaryStage.setScene(scene);
         primaryStage.show();
+        AudioManager.startMusic();
     }
 
     public static void main(String[] args) {

@@ -37,10 +37,10 @@
         </Button>
 
         <!-- Logo a destra -->
-        <ImageView fx:id="logo" fitWidth="770" preserveRatio="true" smooth="true"
+        <ImageView fx:id="logo" visible="false" managed="false" fitWidth="770" preserveRatio="true" smooth="true"
                    StackPane.alignment="TOP_RIGHT">
             <image>
-                <Image url="@othello_title_transparent_3189x977.png"/>
+                <Image url="@images/othello_menu.png"/>
             </image>
         </ImageView>
     </StackPane>
@@ -57,12 +57,11 @@
                 <Insets top="0" right="60" bottom="40" left="0"/>
             </padding>
             
-            <Label text="Scegli la Difficoltà: "  styleClass="menu-button2" maxWidth="Infinity"/>
-            <Button text="Del Negro"    onAction="#onReplays"  userData="0"  styleClass="menu-button" maxWidth="Infinity"/><!-- Difficoltà super facile return 0 nel MainController-->
-            <Button text="Facile"    onAction="#Skins"   userData="1" styleClass="menu-button" maxWidth="Infinity"/><!-- return 1-->
-            <Button text="Medio"    onAction="#Skins"  userData="2"  styleClass="menu-button" maxWidth="Infinity"/><!-- return 2-->
-            <Button text="Difficile"    onAction="#Skins"   userData="3" styleClass="menu-button" maxWidth="Infinity"/><!-- return 3-->
-            <Button text="Impossibile"    onAction="#Skins"  userData="4"  styleClass="menu-button" maxWidth="Infinity"/><!-- return 4-->
+            <Label text="Scegli la difficoltà" styleClass="screen-title" maxWidth="Infinity" wrapText="true"/>
+            <Button text="Facile" onAction="#onSelectDifficulty" userData="FACILE" styleClass="menu-button" maxWidth="Infinity"/>
+            <Button text="Medio · sblocca Eva01" onAction="#onSelectDifficulty" userData="MEDIO" styleClass="menu-button" maxWidth="Infinity"/>
+            <Button text="Difficile · sblocca Heaven &amp; Hell" onAction="#onSelectDifficulty" userData="DIFFICILE" styleClass="menu-button" maxWidth="Infinity"/>
+            <Button text="Esperto" onAction="#onSelectDifficulty" userData="ESPERTO" styleClass="menu-button" maxWidth="Infinity"/>
         </VBox>
     </right>
 

@@ -9,6 +9,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.image.ImageView;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 public class SkinsController {
@@ -20,12 +21,36 @@ public class SkinsController {
 
     @FXML private ImageView lockSkinEva;
     @FXML private ImageView lockSkinHeavenHell;
+    @FXML private javafx.scene.control.Label evaStatus;
+    @FXML private javafx.scene.control.Label heavenHellStatus;
 
     @FXML
     public void initialize() {
-        // Qui puoi inserire la logica di controllo iniziale.
-        // Ad esempio, se le skin sono già state sbloccate in precedenza, 
-        // puoi chiamare i metodi di sblocco qui dentro.
+        boolean evaSbloccata = BoardSkinManager.isUnlocked(BoardSkinManager.Skin.EVA01);
+        boolean heavenHellSbloccata = BoardSkinManager.isUnlocked(BoardSkinManager.Skin.HEAVEN_HELL);
+        radioSkinEva.setDisable(!evaSbloccata);
+        radioSkinHeavenHell.setDisable(!heavenHellSbloccata);
+        lockSkinEva.setVisible(!evaSbloccata);
+        lockSkinEva.setManaged(!evaSbloccata);
+        lockSkinHeavenHell.setVisible(!heavenHellSbloccata);
+        lockSkinHeavenHell.setManaged(!heavenHellSbloccata);
+        evaStatus.setText(evaSbloccata ? "Sbloccata" : "Sbloccabile battendo il bot a Medio");
+        evaStatus.setTextFill(evaSbloccata ? Color.LIGHTGREEN : Color.RED);
+        heavenHellStatus.setText(heavenHellSbloccata ? "Sbloccata" : "Sbloccabile battendo il bot a Difficile");
+        heavenHellStatus.setTextFill(heavenHellSbloccata ? Color.LIGHTGREEN : Color.RED);
+
+        BoardSkinManager.Skin selected = BoardSkinManager.getSelected();
+        switch (selected) {
+            case CLASSIC -> radioSkinDefault.setSelected(true);
+            case EVA01 -> radioSkinEva.setSelected(true);
+            case HEAVEN_HELL -> radioSkinHeavenHell.setSelected(true);
+        }
+
+        skinGroup.selectedToggleProperty().addListener((observable, oldToggle, newToggle) -> {
+            if (newToggle == radioSkinDefault) BoardSkinManager.select(BoardSkinManager.Skin.CLASSIC);
+            else if (newToggle == radioSkinEva) BoardSkinManager.select(BoardSkinManager.Skin.EVA01);
+            else if (newToggle == radioSkinHeavenHell) BoardSkinManager.select(BoardSkinManager.Skin.HEAVEN_HELL);
+        });
     }
 
     /**
@@ -34,6 +59,7 @@ public class SkinsController {
     public void unlockSkinEva() {
         radioSkinEva.setDisable(false);
         lockSkinEva.setVisible(false);
+        lockSkinEva.setManaged(false);
     }
 
     /**
@@ -42,20 +68,19 @@ public class SkinsController {
     public void unlockSkinHeavenHell() {
         radioSkinHeavenHell.setDisable(false);
         lockSkinHeavenHell.setVisible(false);
+        lockSkinHeavenHell.setManaged(false);
     }
 
     @FXML
     private void onBackToMenu(ActionEvent event) {
         try {
             Parent pagina = FXMLLoader.load(
-                    getClass().getResource("/com/othello/view/MainMenu.fxml")
+                    getClass().getResource("/com/othello/view/Play.fxml")
             );
             Stage finestra = (Stage) ((javafx.scene.Node) event.getSource())
                     .getScene()
                     .getWindow();
-            finestra.setScene(new Scene(pagina));
-            finestra.setTitle("Othello Game");
-            finestra.show();
+            SceneNavigator.show(finestra, pagina, "Play");
         } catch (IOException | NullPointerException e) {
             e.printStackTrace();
             System.err.println("Impossibile tornare al MainMenu.fxml");
