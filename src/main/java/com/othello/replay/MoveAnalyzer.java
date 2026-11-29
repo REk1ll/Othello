@@ -4,7 +4,7 @@ import com.othello.backend.Bot.Board;
 import com.othello.backend.Bot.Move;
 import com.othello.backend.Bot.OthelloEvaluator;
 
-// Analizza una mossa confrontandola con la migliore alternativa legale disponibile.
+// Analizza una mossa confrontandola con alternative che includono la risposta avversaria.
 public final class MoveAnalyzer {
 
     // Oggetto utilizzato per calcolare il punteggio delle diverse situazioni della scacchiera.
@@ -13,7 +13,7 @@ public final class MoveAnalyzer {
     // Analizza la mossa effettuata e restituisce una valutazione del suo risultato.
     public ReplayMove analyze(Board position, Move played, int player) {
 
-        // Inizializza il miglior punteggio con il valore minimo possibile.
+        // Confronta ogni scelta considerando anche la migliore risposta dell'avversario.
         int bestScore = Integer.MIN_VALUE;
 
         // Controlla tutte le mosse valide disponibili per il giocatore.
@@ -23,16 +23,16 @@ public final class MoveAnalyzer {
             Board next = new Board(position);
             next.applyMove(candidate, player);
 
-            // Valuta la situazione ottenuta e memorizza il punteggio migliore.
-            bestScore = Math.max(bestScore, evaluator.evaluate(next, player));
+            int score = scoreAfterReply(next, player);
+            bestScore = Math.max(bestScore, score);
         }
 
         // Crea una copia della scacchiera per analizzare la mossa realmente effettuata.
         Board afterPlayedMove = new Board(position);
         afterPlayedMove.applyMove(played, player);
 
-        // Calcola il punteggio ottenuto dopo aver effettuato la mossa scelta.
-        int playedScore = evaluator.evaluate(afterPlayedMove, player);
+        // Usa la stessa ricerca per confrontare correttamente la mossa giocata.
+        int playedScore = scoreAfterReply(afterPlayedMove, player);
 
         // Calcola la differenza tra il miglior punteggio possibile
         // e quello ottenuto con la mossa effettuata.
@@ -43,5 +43,33 @@ public final class MoveAnalyzer {
         // il giocatore, il giudizio assegnato e la perdita di punteggio.
         return new ReplayMove(played.getRow(), played.getCol(), player,
                 MoveGrade.fromLoss(loss), loss);
+    }
+
+    // Punteggio prudente: presume che l'avversario scelga la risposta migliore.
+    private int scoreAfterReply(Board afterMove, int player) {
+        if (afterMove.isGameOver()) return evaluator.evaluate(afterMove, player);
+
+        int opponent = Board.opponent(player);
+        var replies = afterMove.getValidMoves(opponent);
+        if (replies.isEmpty()) {
+            // L'avversario passa; se possibile, considera anche la mossa successiva del giocatore.
+            var continuations = afterMove.getValidMoves(player);
+            if (continuations.isEmpty()) return evaluator.evaluate(afterMove, player);
+            int best = Integer.MIN_VALUE;
+            for (Move continuation : continuations) {
+                Board next = new Board(afterMove);
+                next.applyMove(continuation, player);
+                best = Math.max(best, evaluator.evaluate(next, player));
+            }
+            return best;
+        }
+
+        int worstForPlayer = Integer.MAX_VALUE;
+        for (Move reply : replies) {
+            Board next = new Board(afterMove);
+            next.applyMove(reply, opponent);
+            worstForPlayer = Math.min(worstForPlayer, evaluator.evaluate(next, player));
+        }
+        return worstForPlayer;
     }
 }

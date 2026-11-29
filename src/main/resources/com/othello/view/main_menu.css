@@ -142,6 +142,80 @@
     -fx-font-size: 0.85em;
     -fx-text-fill: #33CCFF;
 }
+
+/* Elenco replay: pannello blu con cornice chiara, in linea con lo sfondo. */
+.replay-list {
+    -fx-background-color: #142b52;
+    -fx-control-inner-background: #17345f;
+    -fx-background-insets: 0;
+    -fx-border-color: rgba(255, 255, 255, 0.9);
+    -fx-border-width: 2;
+    -fx-padding: 3;
+    -fx-background-radius: 3;
+    -fx-border-radius: 3;
+}
+
+.replay-list .list-cell {
+    -fx-background-color: #17345f;
+    -fx-text-fill: #f4f0e6;
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.35) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 10 12 10 12;
+}
+
+.replay-list .list-cell:filled:selected {
+    -fx-background-color: #24558a;
+    -fx-text-fill: white;
+}
+
+.replay-list .list-cell:filled:hover {
+    -fx-background-color: #1d4677;
+}
+
+/* Mantiene le descrizioni su più righe e rimuove la barra orizzontale. */
+.replay-list .list-cell {
+    -fx-wrap-text: true;
+}
+
+.replay-list .scroll-bar:horizontal {
+    -fx-pref-height: 0;
+    -fx-min-height: 0;
+    -fx-max-height: 0;
+    -fx-opacity: 0;
+}
+
+/* Barra verticale sottile, chiara e senza frecce. */
+.replay-list .scroll-bar:vertical {
+    -fx-pref-width: 7;
+    -fx-min-width: 7;
+    -fx-max-width: 7;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.replay-list .scroll-bar:vertical .track {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 4;
+    -fx-border-color: transparent;
+}
+
+.replay-list .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.85);
+    -fx-background-radius: 4;
+    -fx-background-insets: 0;
+}
+
+.replay-list .scroll-bar .increment-button,
+.replay-list .scroll-bar .decrement-button {
+    -fx-pref-height: 0;
+    -fx-pref-width: 0;
+    -fx-min-height: 0;
+    -fx-min-width: 0;
+    -fx-max-height: 0;
+    -fx-max-width: 0;
+    -fx-padding: 0;
+    -fx-opacity: 0;
+}
 .back-button {
     -fx-background-color: transparent;
     -fx-padding: 4;

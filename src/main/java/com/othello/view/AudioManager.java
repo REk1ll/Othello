@@ -3,6 +3,13 @@ package com.othello.view;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.prefs.Preferences;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaException;
@@ -36,6 +43,12 @@ public final class AudioManager {
     private static final String EFFECTS_VOLUME_KEY = "effects.volume";
     private static MediaPlayer musicPlayer;
     private static MusicTrack currentTrack;
+    /** Mantiene vivi i player degli effetti finché il suono non è terminato. */
+    private static final Set<MediaPlayer> EFFECT_PLAYERS = ConcurrentHashMap.newKeySet();
+    /** File MP3 già rifiutati dal decoder JavaFX nella sessione corrente. */
+    private static final Set<String> BROKEN_MEDIA = ConcurrentHashMap.newKeySet();
+    /** URL utilizzabili da JavaFX, anche quando le risorse sono dentro un JAR. */
+    private static final Map<String, String> MEDIA_LOCATIONS = new ConcurrentHashMap<>();
 
     private AudioManager() { }
 
@@ -63,13 +76,13 @@ public final class AudioManager {
         URL resource = AudioManager.class.getResource(track.resource());
         if (resource == null) return;
         try {
-            musicPlayer = new MediaPlayer(new Media(resource.toExternalForm()));
+            musicPlayer = new MediaPlayer(new Media(mediaLocation(resource)));
             musicPlayer.setCycleCount(MediaPlayer.INDEFINITE);
             musicPlayer.setVolume(getMusicVolume());
             musicPlayer.setOnError(() -> stopMusic());
             currentTrack = track;
             musicPlayer.play();
-        } catch (MediaException e) {
+        } catch (IOException | MediaException e) {
             currentTrack = null;
         }
     }
@@ -83,30 +96,88 @@ public final class AudioManager {
     }
 
     public static void playCue(BoardSkinManager.Skin skin, Cue cue) {
+        playCue(skin, cue, true);
+    }
+
+    private static void playCue(BoardSkinManager.Skin skin, Cue cue, boolean allowClassicFallback) {
         if (getEffectsVolume() <= 0) return;
         String folder = switch (skin) {
             case CLASSIC -> "Default";
             case EVA01 -> "Eva";
             case HEAVEN_HELL -> "Hell";
         };
-        String file = switch (cue) {
+        String file = fileFor(skin, cue);
+        String path = "/com/othello/view/audio/pieces/" + folder + "/" + file;
+        URL resource = AudioManager.class.getResource(path);
+        if (!isMp3(resource)) {
+            playClassicFallback(skin, cue, allowClassicFallback);
+            return;
+        }
+        String resourceKey = resource.toExternalForm();
+        if (BROKEN_MEDIA.contains(resourceKey)) {
+            playClassicFallback(skin, cue, allowClassicFallback);
+            return;
+        }
+        try {
+            Media media = new Media(mediaLocation(resource));
+            MediaPlayer player = new MediaPlayer(media);
+            EFFECT_PLAYERS.add(player);
+            AtomicBoolean failed = new AtomicBoolean();
+            player.setVolume(getEffectsVolume());
+            player.setOnEndOfMedia(() -> disposeEffect(player));
+            player.setOnError(() -> {
+                if (failed.compareAndSet(false, true)) {
+                    BROKEN_MEDIA.add(resourceKey);
+                    System.err.println("File audio non supportato " + path + "; uso il cue classico.");
+                    disposeEffect(player);
+                    playClassicFallback(skin, cue, allowClassicFallback);
+                }
+            });
+            player.setOnReady(player::play);
+        } catch (IOException | MediaException e) {
+            BROKEN_MEDIA.add(resourceKey);
+            System.err.println("File audio non supportato " + path + "; uso il cue classico.");
+            playClassicFallback(skin, cue, allowClassicFallback);
+        }
+    }
+
+    private static void playClassicFallback(BoardSkinManager.Skin skin, Cue cue, boolean allowed) {
+        if (allowed && skin != BoardSkinManager.Skin.CLASSIC) {
+            playCue(BoardSkinManager.Skin.CLASSIC, cue, false);
+        }
+    }
+
+    private static String fileFor(BoardSkinManager.Skin skin, Cue cue) {
+        if (skin == BoardSkinManager.Skin.CLASSIC) {
+            return cue == Cue.MOVE ? "Move.mp3" : "game-end.mp3";
+        }
+        return switch (cue) {
             case MOVE -> "Move.mp3";
             case VICTORY -> "Victory.mp3";
             case DEFEAT -> "Defeat.mp3";
             case DRAW -> "Draw.mp3";
         };
-        String path = "/com/othello/view/audio/pieces/" + folder + "/" + file;
-        URL resource = AudioManager.class.getResource(path);
-        if (!isMp3(resource)) return;
-        try {
-            MediaPlayer player = new MediaPlayer(new Media(resource.toExternalForm()));
-            player.setVolume(getEffectsVolume());
-            player.setOnEndOfMedia(player::dispose);
-            player.setOnError(player::dispose);
-            player.play();
-        } catch (MediaException ignored) {
-            // File MP3 non supportato o non valido: non interrompe la partita.
+    }
+
+    private static String mediaLocation(URL resource) throws IOException {
+        if ("file".equalsIgnoreCase(resource.getProtocol())) return resource.toExternalForm();
+        String key = resource.toExternalForm();
+        String cached = MEDIA_LOCATIONS.get(key);
+        if (cached != null) return cached;
+
+        Path extracted = Files.createTempFile("othello-audio-", ".mp3");
+        try (InputStream input = resource.openStream()) {
+            Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
         }
+        extracted.toFile().deleteOnExit();
+        String location = extracted.toUri().toString();
+        MEDIA_LOCATIONS.put(key, location);
+        return location;
+    }
+
+    private static void disposeEffect(MediaPlayer player) {
+        EFFECT_PLAYERS.remove(player);
+        player.dispose();
     }
 
     private static boolean isMp3(URL resource) {

@@ -16,6 +16,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 
 /** Partita contro il bot backend: la ricerca gira fuori dal thread grafico. */
@@ -38,11 +39,18 @@ public class GamePlayerVsBotController {
     private Task<Move> currentBotTask;
     private BoardSkinManager.Skin selectedSkin;
     private ReplayRecorder replayRecorder;
+    private String cheatCodeBuffer = "";
+    private boolean cheatCodeWon;
+    private final javafx.event.EventHandler<KeyEvent> cheatCodeHandler = this::handleCheatCode;
 
     @FXML
     private void initialize() {
         selectedSkin = BoardSkinManager.getSelected();
         board.setSkin(selectedSkin);
+        board.sceneProperty().addListener((observable, oldScene, newScene) -> {
+            if (oldScene != null) oldScene.removeEventFilter(KeyEvent.KEY_TYPED, cheatCodeHandler);
+            if (newScene != null) newScene.addEventFilter(KeyEvent.KEY_TYPED, cheatCodeHandler);
+        });
         aggiornaEtichettaDifficolta();
         nuovaPartita();
     }
@@ -77,6 +85,8 @@ public class GamePlayerVsBotController {
         currentBotTask = null;
         gameGeneration++;
         botThinking = false;
+        cheatCodeBuffer = "";
+        cheatCodeWon = false;
         game = new Board();
         bot = new OthelloBot(difficulty);
         replayRecorder = new ReplayRecorder("Player vs Bot", difficulty.name(), selectedSkin);
@@ -85,7 +95,7 @@ public class GamePlayerVsBotController {
     }
 
     private void gioca(int row, int col) {
-        if (botThinking || game.isGameOver()) return;
+        if (botThinking || game.isGameOver() || cheatCodeWon) return;
         boolean valid = game.getValidMoves(PLAYER).stream()
                 .anyMatch(move -> move.getRow() == row && move.getCol() == col);
         if (!valid) return;
@@ -99,10 +109,24 @@ public class GamePlayerVsBotController {
             mostraEsito();
             return;
         }
-        avviaTurnoBot();
+        avviaTurnoBot(false);
     }
 
-    private void avviaTurnoBot() {
+    private void handleCheatCode(KeyEvent event) {
+        if (game == null || game.isGameOver() || cheatCodeWon || botThinking) return;
+        String typed = event.getCharacter().toLowerCase(java.util.Locale.ROOT);
+        if (typed.length() != 1 || typed.charAt(0) < 'a' || typed.charAt(0) > 'z') {
+            cheatCodeBuffer = "";
+            return;
+        }
+        cheatCodeBuffer = (cheatCodeBuffer + typed).substring(Math.max(0, cheatCodeBuffer.length() - 2));
+        if (cheatCodeBuffer.equals("win")) {
+            cheatCodeWon = true;
+            mostraEsito();
+        }
+    }
+
+    private void avviaTurnoBot(boolean giocatoreSaltaTurno) {
         List<Move> mosseBot = game.getValidMoves(BOT);
         if (mosseBot.isEmpty()) {
             statusLabel.setText("Il bot passa. Tocca di nuovo a te.");
@@ -112,7 +136,9 @@ public class GamePlayerVsBotController {
 
         botThinking = true;
         turnLabel.setText("Turno: Bot");
-        statusLabel.setText("Il bot sta pensando…");
+        statusLabel.setText(giocatoreSaltaTurno
+                ? "Non hai mosse legali: turno saltato. Il bot sta pensando…"
+                : "Il bot sta pensando…");
         long generation = gameGeneration;
         Board snapshot = new Board(copiaStato());
         OthelloBot botForTurn = bot;
@@ -131,21 +157,28 @@ public class GamePlayerVsBotController {
         };
         currentBotTask = task;
         task.setOnSucceeded(event -> {
-            if (generation != gameGeneration) return;
+            // Un risultato può arrivare dopo che il turno è stato annullato o
+            // sostituito. Applica una sola risposta, solo se è ancora il task attivo.
+            if (generation != gameGeneration || currentBotTask != task || !botThinking) return;
             currentBotTask = null;
             botThinking = false;
             Move move = task.getValue();
-            if (move != null) {
+            if (move != null && game.getValidMoves(BOT).stream().anyMatch(legal ->
+                    legal.getRow() == move.getRow() && legal.getCol() == move.getCol())) {
                 replayRecorder.record(new Board(game), move, BOT);
                 game.applyMove(move, BOT);
                 AudioManager.playCue(selectedSkin, AudioManager.Cue.MOVE);
+            } else if (move == null) {
+                statusLabel.setText("Il bot non ha trovato una mossa valida.");
+                aggiornaTabellone();
+                return;
             }
             aggiornaTabellone();
             if (game.isGameOver()) {
                 mostraEsito();
             } else if (game.getValidMoves(PLAYER).isEmpty()) {
                 if (game.getValidMoves(BOT).isEmpty()) mostraEsito();
-                else avviaTurnoBot();
+                else avviaTurnoBot(true);
             } else {
                 statusLabel.setText("Tocca a te.");
             }
@@ -195,6 +228,17 @@ public class GamePlayerVsBotController {
     }
 
     private void mostraEsito() {
+        if (cheatCodeWon) {
+            BoardSkinManager.recordVictory(difficulty);
+            String reward = difficulty == Difficulty.MEDIO ? " Skin Eva01 sbloccata!"
+                    : difficulty == Difficulty.DIFFICILE ? " Skin Heaven & Hell sbloccata!" : "";
+            statusLabel.setText("Hai vinto!" + reward + " (cheat code)");
+            turnLabel.setText("Fine partita");
+            board.render(convertiStato(), Set.of(), ignored -> { });
+            AudioManager.playCue(selectedSkin, AudioManager.Cue.VICTORY);
+            salvaReplay("Vittoria giocatore (cheat code)");
+            return;
+        }
         int playerScore = game.count(PLAYER);
         int botScore = game.count(BOT);
         if (playerScore > botScore) {

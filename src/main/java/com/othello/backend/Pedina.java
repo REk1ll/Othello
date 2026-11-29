@@ -12,6 +12,6 @@ public enum Pedina {
 
             // Una casella vuota non può avere un colore opposto.
             case VUOTA -> throw new IllegalStateException("Una casella vuota non ha un colore opposto.");
-        }
+        };
     }
 }

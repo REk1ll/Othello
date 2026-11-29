@@ -1,79 +1,94 @@
-
 package com.othello.backend.Bot;
 
-// Si occupa di valutare quanto è vantaggiosa una determinata situazione della scacchiera.
+// Valuta la posizione considerando fase di gioco, angoli, mobilità e pedine esposte.
 public class OthelloEvaluator {
 
-    // Matrice che assegna un valore a ogni posizione della scacchiera.
-    // Le caselle più vantaggiose, come gli angoli, hanno un punteggio maggiore.
-    private static final int[][] WEIGHTS = {
-            {100, -20, 10,  5,  5, 10, -20, 100},
-            {-20, -50, -2, -2, -2, -2, -50, -20},
-            { 10,  -2, -1, -1, -1, -1,  -2,  10},
-            {  5,  -2, -1, -1, -1, -1,  -2,   5},
-            {  5,  -2, -1, -1, -1, -1,  -2,   5},
-            { 10,  -2, -1, -1, -1, -1,  -2,  10},
-            {-20, -50, -2, -2, -2, -2, -50, -20},
-            {100, -20, 10,  5,  5, 10, -20, 100}
+    private static final int[][] CORNERS = {{0, 0}, {0, 7}, {7, 0}, {7, 7}};
+    // Caselle diagonali e adiacenti agli angoli: spesso sono pericolose se l'angolo è libero.
+    private static final int[][] CORNER_NEIGHBORS = {
+            {0, 1, 1, 0, 1, 1}, {0, 6, 1, 7, 1, 6},
+            {7, 1, 6, 0, 6, 1}, {7, 6, 6, 7, 6, 6}
     };
 
-    // Valuta la scacchiera dal punto di vista del giocatore indicato.
     public int evaluate(Board board, int me) {
-
-        // Individua il colore dell'avversario.
         int opp = Board.opponent(me);
-
-        // Conta le pedine del giocatore e quelle dell'avversario.
-        int myCount = board.count(me);
-        int oppCount = board.count(opp);
-
-        // Conta le mosse valide disponibili per entrambi i giocatori.
+        int myCount = board.count(me), oppCount = board.count(opp);
         int myMoves = board.getValidMoves(me).size();
         int oppMoves = board.getValidMoves(opp).size();
+        int filled = myCount + oppCount;
 
-        // Se nessuno dei due giocatori può più muovere,
-        // il risultato viene calcolato in base al numero di pedine.
-        if (myMoves == 0 && oppMoves == 0) {
-            return (myCount - oppCount) * 1000;
-        }
+        if (myMoves == 0 && oppMoves == 0) return (myCount - oppCount) * 1000;
 
-        // Calcola il punteggio in base alla posizione delle pedine.
+        // Nelle prime fasi si premia soprattutto la posizione; nel finale conta il risultato.
         int positional = 0;
-
-        // Scorre tutte le caselle della scacchiera.
         for (int r = 0; r < Board.SIZE; r++) {
             for (int c = 0; c < Board.SIZE; c++) {
-
-                // Recupera il valore della casella corrente.
-                int v = board.get(r, c);
-
-                // Aggiunge il peso della posizione se la casella
-                // contiene una pedina del giocatore.
-                if (v == me) positional += WEIGHTS[r][c];
-
-                // Sottrae il peso se la casella contiene
-                // una pedina dell'avversario.
-                else if (v == opp) positional -= WEIGHTS[r][c];
+                int value = board.get(r, c);
+                int weight = positionalWeight(r, c);
+                if (value == me) positional += weight;
+                else if (value == opp) positional -= weight;
             }
         }
 
-        // Calcola la differenza tra le mosse disponibili
-        // per il giocatore e quelle dell'avversario.
-        int mobility = myMoves - oppMoves;
+        int corners = 0;
+        for (int[] corner : CORNERS) {
+            int value = board.get(corner[0], corner[1]);
+            if (value == me) corners++;
+            else if (value == opp) corners--;
+        }
 
-        // Nel finale (oltre 54 caselle occupate) i pezzi contano di più.
-        // Calcola quante caselle sono occupate complessivamente.
-        int filled = myCount + oppCount;
+        int danger = 0;
+        for (int i = 0; i < CORNERS.length; i++) {
+            int[] corner = CORNERS[i];
+            if (board.get(corner[0], corner[1]) != Board.EMPTY) continue;
+            int[] n = CORNER_NEIGHBORS[i];
+            for (int j = 0; j < n.length; j += 2) {
+                int value = board.get(n[j], n[j + 1]);
+                if (value == me) danger++;
+                else if (value == opp) danger--;
+            }
+        }
 
-        // Aumenta il peso delle pedine quando la partita è vicina alla fine.
-        int pieceWeight = filled > 54 ? 10 : 1;
+        int myFrontier = frontierCount(board, me);
+        int oppFrontier = frontierCount(board, opp);
+        int phase = filled < 20 ? 0 : filled < 48 ? 1 : 2;
+        int mobilityWeight = phase == 0 ? 18 : phase == 1 ? 10 : 4;
+        int pieceWeight = phase == 2 ? 12 : 1;
 
-        // Calcola la differenza tra le pedine dei due giocatori,
-        // tenendo conto del peso stabilito.
-        int pieces = (myCount - oppCount) * pieceWeight;
+        return positional * 4
+                + corners * 280
+                - danger * 90
+                + (myMoves - oppMoves) * mobilityWeight
+                + (oppFrontier - myFrontier) * (phase == 2 ? 2 : 7)
+                + (myCount - oppCount) * pieceWeight;
+    }
 
-        // Restituisce il punteggio complessivo considerando:
-        // posizione delle pedine, mosse disponibili e numero di pedine.
-        return positional * 10 + mobility * 8 + pieces;
+    private int positionalWeight(int r, int c) {
+        boolean edge = r == 0 || r == 7 || c == 0 || c == 7;
+        if (edge) return 8;
+        return 1;
+    }
+
+    // In Othello le pedine vicine a caselle vuote sono più facili da girare.
+    private int frontierCount(Board board, int player) {
+        int count = 0;
+        for (int r = 0; r < Board.SIZE; r++) {
+            for (int c = 0; c < Board.SIZE; c++) {
+                if (board.get(r, c) != player) continue;
+                boolean frontier = false;
+                for (int dr = -1; dr <= 1 && !frontier; dr++) {
+                    for (int dc = -1; dc <= 1; dc++) {
+                        int nr = r + dr, nc = c + dc;
+                        if ((dr != 0 || dc != 0) && Board.inside(nr, nc)
+                                && board.get(nr, nc) == Board.EMPTY) {
+                            frontier = true;
+                            break;
+                        }
+                    }
+                }
+                if (frontier) count++;
+            }
+        }
+        return count;
     }
 }

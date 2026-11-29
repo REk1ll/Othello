@@ -24,9 +24,9 @@
     <center>
         <HBox spacing="22">
             <padding><Insets top="20" right="24" bottom="24" left="24"/></padding>
-            <VBox prefWidth="340" spacing="10">
+            <VBox prefWidth="450" minWidth="320" maxWidth="500" spacing="10">
                 <Label text="Partite salvate" styleClass="section-heading"/>
-                <ListView fx:id="replayList" VBox.vgrow="ALWAYS"/>
+                <ListView fx:id="replayList" styleClass="replay-list" VBox.vgrow="ALWAYS"/>
                 <Label fx:id="emptyLabel" text="Le partite concluse compariranno qui." styleClass="version-label" wrapText="true"/>
             </VBox>
             <VBox alignment="CENTER" spacing="14" HBox.hgrow="ALWAYS">

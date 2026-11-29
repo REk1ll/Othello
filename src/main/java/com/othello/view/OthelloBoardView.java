@@ -31,7 +31,7 @@ public final class OthelloBoardView extends StackPane {
     private final Set<Posizione> legalMoves = new HashSet<>();
     private Pedina[][] position;
     private Consumer<Posizione> moveHandler = ignored -> { };
-    private BoardSkinManager.Skin skin = BoardSkinManager.Skin.CLASSIC;
+    private BoardSkinManager.Skin skin;
     private Image blackPieceImage;
     private Image whitePieceImage;
 
@@ -83,6 +83,7 @@ public final class OthelloBoardView extends StackPane {
     }
 
     public void setSkin(BoardSkinManager.Skin skin) {
+        if (this.skin == skin) return;
         this.skin = skin;
         background.setImage(new Image(skin.boardImage(), true));
         blackPieceImage = new Image(skin.blackPiece(), true);
