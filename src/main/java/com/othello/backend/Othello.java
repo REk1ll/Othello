@@ -3,10 +3,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/*
-  Logica pura del gioco Othello (nessun I/O).
-  Può essere usata identica dalla versione console e da quella JavaFX.
- */
+
+//Logica pura del gioco Othello (nessun I/O).
+//Può essere usata identica dalla versione console e da quella JavaFX.
 public class Othello {
 
     public static final int DIMENSIONE = 8;
@@ -112,10 +111,9 @@ public class Othello {
         return tutte;
     }
 
-    /*
-      Esegue la mossa per il giocatore di turno.
-      return true se la mossa è stata applicata, false se non valida.
-     */
+    
+    //Esegue la mossa per il giocatore di turno.
+    //return true se la mossa è stata applicata, false se non valida.
     public boolean esegui(Posizione p) {
         if (terminata) return false;
         for (Mossa m : getMosseValide()) {
@@ -136,10 +134,9 @@ public class Othello {
         aggiornaTurno();
     }
 
-    /*
-      Se il giocatore di turno non può muovere, il turno passa all'avversario.
-      Se nessuno può muovere, la partita è finita.
-     */
+    
+    //Se il giocatore di turno non può muovere, il turno passa all'avversario.
+    //Se nessuno può muovere, la partita è finita.
     private void aggiornaTurno() {
         if (!calcolaMosseValide(giocatoreCorrente).isEmpty()) return;
 
