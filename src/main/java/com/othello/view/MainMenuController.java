@@ -1,5 +1,4 @@
 package com.othello.view;
-
 import java.io.IOException;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -8,14 +7,17 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
-public class MainMenuController {
 
+public class MainMenuController {
+    @FXML private StackPane rootStack;
     @FXML private BorderPane root;
     @FXML private ImageView logo;
     @FXML private VBox menuBox;
@@ -59,7 +61,7 @@ public class MainMenuController {
             System.err.println("Impossibile caricare MainMenu.fxml");
         }
     }
-
+    
     @FXML
     private void onPlay(ActionEvent event) {
         try {
@@ -112,9 +114,19 @@ public class MainMenuController {
     }
 
     @FXML
-    private void onSettings() {
-        // Apri impostazioni
-    }
+private void onSettings() {
+    // Rende visibile il livello superiore del popup
+    settingsOverlay.setVisible(true);
+    settingsOverlay.setManaged(true);
+}
+
+@FXML
+private void onCloseSettings() {
+    // Nasconde il popup in sovrimpressione e torna al menu
+    settingsOverlay.setVisible(false);
+    settingsOverlay.setManaged(false);
+}
+
 
     @FXML
     private void onExit() {
@@ -174,7 +186,7 @@ public class MainMenuController {
         try {
             Parent pagina = FXMLLoader.load(
                     getClass().getResource(
-                            "/com/othello/view/Game.fxml"
+                            "/com/othello/view/GamePlayerVsPlayer.fxml"
                     )
             );
 
@@ -196,7 +208,7 @@ public class MainMenuController {
         try {
             Parent pagina = FXMLLoader.load(
                     getClass().getResource(
-                            "/com/othello/view/Game.fxml"
+                            "/com/othello/view/Difficulty.fxml"
                     )
             );
 
@@ -213,4 +225,62 @@ public class MainMenuController {
             System.err.println("Impossibile caricare Game.fxml");
         }
     }
+    @FXML
+    private void GamePlayerVsBot(ActionEvent event){
+        try {
+            Parent pagina = FXMLLoader.load(
+                    getClass().getResource(
+                            "/com/othello/view/"
+                    )
+            );
+
+            Stage finestra = (Stage) ((javafx.scene.Node) event.getSource())
+                    .getScene()
+                    .getWindow();
+
+            finestra.setScene(new Scene(pagina));
+            finestra.setTitle("Game");
+            finestra.show();
+
+        } catch (IOException | NullPointerException e) {
+            e.printStackTrace();
+            System.err.println("Impossibile caricare Game.fxml");
+        }
+    }
+    @FXML
+    private void onSelectDifficulty(ActionEvent event) {
+    try {
+        // Recuperiamo il valore inserito nell'userData del bottone cliccato
+        Button bottonePremuto = (Button) event.getSource();
+        String stringaDifficolta = (String) bottonePremuto.getUserData();
+        int livelloScelto = Integer.parseInt(stringaDifficolta);
+
+        // Inizializziamo l'FXMLLoader per la pagina di gioco comune
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/othello/view/GamePlayerVsBot.fxml"));
+        Parent pagina = loader.load();
+
+        // Otteniamo il controller di quella pagina e passiamo il livello numerico
+        // Sostituisci le due righe in rosso con questo blocco:
+Object controllerGenerico = loader.getController();
+try {
+    java.lang.reflect.Method metodo = controllerGenerico.getClass()
+            .getMethod("setLivelloDifficolta", int.class);
+    metodo.invoke(controllerGenerico, livelloScelto);
+} catch (Exception e) {
+    e.printStackTrace();
+    System.err.println("Impossibile impostare la difficoltà sul controller.");
+}
+
+
+        // Cambiamo la scena
+        Stage finestra = (Stage) bottonePremuto.getScene().getWindow();
+        finestra.setScene(new Scene(pagina));
+        finestra.setTitle("Othello - Partita contro il Bot");
+        finestra.show();
+
+    } catch (IOException e) {
+        e.printStackTrace();
+        System.err.println("Impossibile caricare GamePlayerVsBot.fxml");
+    }
+}
 }

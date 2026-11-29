@@ -25,15 +25,7 @@
             <Insets top="14" right="40" bottom="0" left="40"/>
         </padding>
 
-        <!-- Logo a destra -->
-        <ImageView fx:id="logo" fitWidth="770" preserveRatio="true" smooth="true"
-                   StackPane.alignment="TOP_RIGHT">
-            <image>
-                <Image url="@othello_title_transparent_3189x977.png"/>
-            </image>
-        </ImageView>
-
-        <!-- Pulsante indietro a sinistra -->
+        <!-- Bottone a sinistra -->
         <Button fx:id="backButton"
                 onAction="#onBackToMenu"
                 styleClass="back-button"
@@ -43,8 +35,17 @@
                          content="M20,8 L6,22 L20,36 L20,28 L36,28 L36,16 L20,16 Z"/>
             </graphic>
         </Button>
+
+        <!-- Logo a destra -->
+        <ImageView fx:id="logo" fitWidth="770" preserveRatio="true" smooth="true"
+                   StackPane.alignment="TOP_RIGHT">
+            <image>
+                <Image url="@othello_title_transparent_3189x977.png"/>
+            </image>
+        </ImageView>
     </StackPane>
 </top>
+
 
     <right>
         <VBox fx:id="menuBox"
@@ -57,7 +58,7 @@
             </padding>
             
             <Button text="Nuova Partita"    onAction="#NewGame"    styleClass="menu-button" maxWidth="Infinity"/>
-            <Button text="Carica Partita"    onAction="#LoadGame"    styleClass="menu-button" maxWidth="Infinity"/>
+            <Button text="Replays"    onAction="#onReplays"    styleClass="menu-button" maxWidth="Infinity"/>
             <Button text="Skins"    onAction="#Skins"    styleClass="menu-button" maxWidth="Infinity"/>
         </VBox>
     </right>

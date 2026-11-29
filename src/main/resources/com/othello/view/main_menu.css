@@ -32,6 +32,29 @@
     -fx-faint-focus-color: transparent;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.85), 8, 0.35, 0, 2);
 }
+.menu-button2 {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 6 0 6 0;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+
+    -fx-font-family: "FreeSerif";
+    -fx-font-weight: bold;
+    -fx-font-size: 1.15em;
+    -fx-text-fill: #5fd1da;          /* grigio-azzurro a riposo */
+
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.85), 8, 0.35, 0, 2);
+}
+
+.menu-button2:hover,
+.menu-button2:armed {
+    -fx-text-fill: rgb(150, 255, 250);            /* si illumina di bianco */
+    -fx-effect: dropshadow(gaussian, rgba(64, 219, 247, 0.95), 22, 0.35, 0, 0);
+}
 
 .menu-button:hover,
 .menu-button:armed {
