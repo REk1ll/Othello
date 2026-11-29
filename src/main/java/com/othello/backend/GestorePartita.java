@@ -3,9 +3,9 @@ package com.othello.backend;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Coordina il ciclo di gioco. Non sa se i giocatori sono umani o bot:
- * usa solo l'interfaccia Giocatore.
+/*
+ Coordina il ciclo di gioco. Non sa se i giocatori sono umani o bot:
+ usa solo l'interfaccia Giocatore.
  */
 public class GestorePartita {
 
