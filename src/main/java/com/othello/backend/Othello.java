@@ -11,7 +11,7 @@ public class Othello {
 
     public static final int DIMENSIONE = 8;
 
-    /** Le 8 direzioni in cui cercare le catture. */
+    // Le 8 direzioni in cui cercare le catture. 
     private static final int[][] DIREZIONI = {
             {-1, -1}, {-1, 0}, {-1, 1},
             {0, -1},           {0, 1},
