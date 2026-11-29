@@ -7,7 +7,7 @@ public class OthelloGame {
     private static final char BLACK = 'O'; // Giocatore Nero
     private static final char WHITE = 'X'; // Giocatore Bianco
 
-    private char[][] board;
+    private final char[][] board;
 
     public OthelloGame() {
         board = new char[8][8];
@@ -56,10 +56,13 @@ public class OthelloGame {
             return 0;
         }
 
+        // Individua il simbolo dell'avversario in base al giocatore corrente.
         char opponent = (player == BLACK) ? WHITE : BLACK;
         int totalFlipped = 0;
         List<int[]> flipsToExecute = new ArrayList<>();
 
+        /* Controlla tutte le direzioni per verificare se è possibile
+        */ catturare delle pedine avversarie.
         for (int[] dir : DIRECTIONS) {
             int r = row + dir[0];
             int c = col + dir[1];
@@ -145,12 +148,14 @@ public class OthelloGame {
         while (true) {
             System.out.print("Il tuo turno (" + playerSymbol + "). Inserisci la mossa (es. D3): ");
             String input = scanner.nextLine().trim().toUpperCase();
-            
+
             if (input.length() != 2) {
                 System.out.println("Formato non valido. Inserisci una lettera da A a H seguita da un numero da 1 a 8 (es. D3).");
                 continue;
             }
 
+            /* Converte le coordinate inserite in numeri da utilizzare come indici
+            */ della matrice.
             int col = input.charAt(0) - 'A';
             int row = input.charAt(1) - '1';
 
