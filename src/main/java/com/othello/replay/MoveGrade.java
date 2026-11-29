@@ -1,4 +1,3 @@
-
 package com.othello.replay;
 
 // Definisce i possibili giudizi che possono essere assegnati a una mossa.
